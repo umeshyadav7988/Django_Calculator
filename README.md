@@ -29,10 +29,18 @@ source venv/bin/activate
 
 ### **3. Install Dependencies**
 ```sh
-pip install -r requirements.txt
+python -m pip install Django
 ```
 
-### **4. Apply Migrations**
+### **4. Enter the Django project and check configuration**
+```sh
+cd calculator_project
+python manage.py check
+```
+
+**Current checkout limitation:** There is no `requirements.txt` or pinned Django version, and `calculator_project/settings.py` currently only defines `INSTALLED_APPS`. Complete the missing Django settings (including `SECRET_KEY`, database, middleware, URL configuration and templates) before running the development server or migrations. Keep any real secret key out of version control.
+
+Once the settings are complete and `check` passes:
 ```sh
 python manage.py migrate
 ```
@@ -41,7 +49,7 @@ python manage.py migrate
 ```sh
 python manage.py runserver
 ```
-The server will start at **http://127.0.0.1:8000/**.
+With a working configuration, the development server listens at **http://127.0.0.1:8000/**. The calculator endpoint is `/api/calculate/`; there is no root page route. `Frontend/index.html` is a standalone page, and the API does not currently configure cross-origin requests. The curl example below can be used to exercise the API without relying on browser CORS.
 
 ---
 
@@ -66,6 +74,18 @@ curl -X POST http://127.0.0.1:8000/api/calculate/ \
 
 ---
 
+## **Validation**
+The arithmetic logic has dependency-free unit tests for all four operations, numeric strings, missing or invalid values, division by zero and non-finite results. From the repository root:
+
+```sh
+cd calculator_project
+python -m unittest calculator.test_calculations -v
+```
+
+For API clients, malformed JSON, non-object payloads, missing or invalid operands, unsupported operations and division by zero return a JSON error with HTTP 400. Non-POST requests return HTTP 405.
+
+---
+
 ## **Contributing**
 Contributions are welcome! Follow these steps:
 1. Fork the repository
@@ -83,5 +103,5 @@ Contributions are welcome! Follow these steps:
 ---
 
 ## **License**
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+No `LICENSE` file is currently present in this checkout; confirm licensing before reusing or redistributing it.
 
