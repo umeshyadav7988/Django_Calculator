@@ -1,6 +1,6 @@
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-import json
+from .payload import parse_payload
 
 from .calculations import calculate_result
 
@@ -8,11 +8,13 @@ from .calculations import calculate_result
 @csrf_exempt
 def calculate(request):
     if request.method != "POST":
-        return JsonResponse({"error": "Invalid request method"}, status=405)
+        response = JsonResponse({"error": "Invalid request method"}, status=405)
+        response["Allow"] = "POST"
+        return response
 
     try:
-        data = json.loads(request.body)
-    except (json.JSONDecodeError, UnicodeDecodeError):
+        data = parse_payload(request.body)
+    except ValueError:
         return JsonResponse({"error": "Invalid JSON body"}, status=400)
 
     try:
@@ -21,3 +23,4 @@ def calculate(request):
         return JsonResponse({"error": str(error)}, status=400)
 
     return JsonResponse({"result": result})
+
